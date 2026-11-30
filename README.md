@@ -11,12 +11,12 @@
 1. **Fork** this repository to your own GitHub account (button at the top right).
 2. Clone **your fork** in your Ubuntu environment (WSL on Windows, your OrbStack machine on Mac).
 3. Read the lab below (the same text is in [`LAB.md`](LAB.md)) and follow the mission.
-4. Answer the questions in [`SUBMISSION.md`](SUBMISSION.md). Where a question asks for output, paste it in a code block. No screenshots needed.
+4. Commit the files the lab asks for. There is no questionnaire: your files and your fork are the submission.
 5. Commit and push. Open the **Actions** tab of your fork (click *I understand my workflows, go ahead and enable them* the first time). The **Lab check** shows what is still missing.
 6. When the check is green, **submit the URL of your fork** in the course platform.
 
 > [!NOTE]
-> The check only looks at your answers and any files the lab asks you to commit. Your instructor reads your work and may ask you to explain any line.
+> The check only looks at the files the lab asks you to commit. Your instructor reads your work and may ask you to explain any line.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
@@ -39,7 +39,7 @@ Action items (owner: you)
   AI-1  The server starts Clippy at boot, as an unprivileged user
   AI-2  The server restarts Clippy after a crash, by itself
   AI-3  Logs live where the server keeps logs
-  AI-4  A bug in Clippy must not become a bug in the whole server
+  AI-4  A bug in Clippy must not become a bug in the whole server (optional)
 ```
 
 On Monday your lead adds one sentence to the report: *"A server should keep our app alive by itself. Not a person, not a terminal. Make it so, and then try your best to kill it."*
@@ -56,7 +56,7 @@ On Monday your lead adds one sentence to the report: *"A server should keep our 
 **Time:** 90 min | **Cost:** free | **You need:** your Ubuntu environment with `sudo` (WSL with systemd, or your OrbStack machine)
 
 > [!NOTE]
-> **New to all of this?** Every step below says what to type, what you should see and what it means. Type the commands yourself and read each output before you go on. When the text says "copy this for your submission", paste the output into a notes file straight away.
+> **New to all of this?** Every step below says what to type, what you should see and what it means. Type the commands yourself and read each output before you go on.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
@@ -127,8 +127,6 @@ Clippy is up on port 8000. It is not managed by anything. Open LAB.md and start 
 ## Part 1 - Recon: how is it running today?
 
 <p align="center"><img src="assets/gifs/recon.gif?v=ae8d211d" width="640" alt="Terminal recording: Clippy running as a loose process, no systemd unit, and the app gone after the simulated reboot"></p>
-
-Keep notes of your findings, you will need them for your submission.
 
 **Step 1. Find the process.**
 
@@ -307,7 +305,7 @@ sleep 4
 systemctl show clippy -p MainPID,NRestarts    # compare
 ```
 
-You should see a new `MainPID` and `NRestarts=1`. In the log terminal you should see these lines (**copy them for your submission**, the fork check looks for `status=9/KILL`):
+You should see a new `MainPID` and `NRestarts=1`. In the log terminal you should see these lines:
 
 ```text
 clippy.service: Main process exited, code=killed, status=9/KILL
@@ -359,7 +357,10 @@ Restore a working unit (apply loop, then `curl localhost:8000/healthz`) before m
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
-## Part 5 (AI-4) - Lock it down
+## Part 5 (AI-4, optional) - Lock it down
+
+> [!TIP]
+> This part is optional. If your time is up, skip to Verify: `verify.sh` shows the hardening lines as `INFO`, and they never make it fail.
 
 Clippy is internet-facing. If someone finds a bug in it, what could they do on this server? systemd can answer that:
 
@@ -367,7 +368,7 @@ Clippy is internet-facing. If someone finds a bug in it, what could they do on t
 systemd-analyze security clippy
 ```
 
-It prints a long list (scroll up to read it) and ends with an exposure score from 0 (perfectly locked down) to 10 (wide open). A basic unit gets about this (**copy the line for your submission**: the fork check needs a "before" and an "after"):
+It prints a long list (scroll up to read it) and ends with an exposure score from 0 (perfectly locked down) to 10 (wide open). A basic unit gets about this (remember the number, to compare it after hardening):
 
 ```text
 → Overall exposure level for clippy.service: 9.2 UNSAFE
@@ -404,36 +405,28 @@ With the first six plus all nine, the score in our test was **5.1**. Keep the ne
 > **Stuck?** If a setting makes the service fail to start, `systemctl status clippy` tells you. Remove the last one you added, run the apply loop, and try another. Clippy keeps everything in memory, so it needs almost nothing from the filesystem.
 
 > [!NOTE]
-> **Note for OrbStack users:** OrbStack machines run in a container and neutralise some sandboxing settings at runtime, so `systemctl show` may print `NoNewPrivileges=no` even though your unit says `yes`. On a real server or in WSL they bite. Keep them in your unit anyway; the checks read your unit file.
-
-<p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
-
-## Level up (optional)
-
-- **Resource limits.** Add `MemoryMax=100M` and `CPUQuota=50%`. Watch `systemctl status clippy` show the limits. What would happen if Clippy leaked memory now?
-- **Drop-ins.** Instead of editing the unit, run `sudo systemctl edit clippy` and override `RestartSec`. Look in `/etc/systemd/system/clippy.service.d/`. Why is this the better way to change vendor-provided units?
-- **A timer instead of cron.** Write `clippy-report.service` and `clippy-report.timer` that curl `/stats` every minute. Check it with `systemctl list-timers`.
+> **Note for OrbStack users:** OrbStack machines run in a container and neutralise some sandboxing settings at runtime, so `systemctl show` may print `NoNewPrivileges=no` even though your unit says `yes`. On a real server or in WSL they bite. Keep them in your unit anyway; the optional hardening lines of `verify.sh` read your unit file.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
 ## Verify
 
-<p align="center"><img src="assets/gifs/verify.gif?v=a026d70b" width="640" alt="Terminal recording: verify.sh ending with ALL CHECKS PASSED 14 of 14"></p>
+<p align="center"><img src="assets/gifs/verify.gif?v=a026d70b" width="640" alt="Terminal recording: verify.sh ending with ALL CHECKS PASSED"></p>
 
 ```bash
 sudo ./verify.sh
 ```
 
-It runs 14 checks, grouped by topic. Each line starts with `PASS` or `FAIL` and says what must be true; a `FAIL` line tells you which setting or behaviour to look at. `verify.sh` kills your service on purpose to prove it comes back, so do not be alarmed. You need the last line to say **ALL CHECKS PASSED (14/14)**.
+It runs 11 checks, grouped by topic, plus three `INFO` lines about the optional hardening of Part 5 (they never count as a failure). Each line starts with `PASS` or `FAIL` and says what must be true; a `FAIL` line tells you which setting or behaviour to look at. `verify.sh` kills your service on purpose to prove it comes back, so do not be alarmed. You need the last line to say **ALL CHECKS PASSED (11/11)**.
 
 <!-- teardown:start (generated by labs.py, do not edit) -->
 ## Tear down (mandatory)
 
 <p align="center"><img src="assets/gifs/teardown.gif?v=69af292c" width="640" alt="Terminal recording: teardown.sh then verify-teardown.sh ending with TEARDOWN VERIFIED 7 of 7"></p>
 
-Resources left behind cost money, keep doors open and pollute the next lab. Removing what you created is part of the job, so it is part of the submission: **you must prove it is gone**.
+Leftovers keep doors open and pollute the next lab. Removing what you created is part of the job: **prove it is gone**.
 
-Do this **last**, after you have pasted your `verify` output into `SUBMISSION.md` (once you tear down, the lab can no longer be verified).
+Do this **last**, after `verify.sh` is green and your files are pushed (once you tear down, the lab can no longer be verified).
 
 1. Run `sudo ./teardown.sh`. It stops and removes the service, the `clippy` user, `/opt/clippy` and `/etc/clippy`.
 
@@ -443,25 +436,15 @@ Then run the proof:
 sudo ./verify-teardown.sh
 ```
 
-It prints a list of checks and must end with **TEARDOWN VERIFIED**. If it reports leftovers, remove them and run it again. Paste the full output in your submission.
+It prints a list of checks and must end with **TEARDOWN VERIFIED**. If it reports leftovers, remove them and run it again.
 <!-- teardown:end -->
 
 <!-- submission:start (generated by labs.py, do not edit) -->
 ## 📬 Submission
 
-Answer the questions in `SUBMISSION.md` in **your fork** (paste output in code blocks where asked), push, then submit the **URL of your fork**.
-
-**Files to commit**
+Commit and push these files to **your fork**, then submit the **URL of your fork**:
 
 - `clippy.service`: your unit file, committed to the repo
 
-**Questions to answer**
-
-1. In Part 1, what supervised the app (what did `systemctl status` say), and why did that make it fragile? What exactly happened to it when you ran `chaos.sh reboot`?
-2. Paste the journal lines showing systemd noticing your `kill -9` and restarting Clippy (`Main process exited`, `Scheduled restart job`, `Started`).
-3. You killed Clippy with `kill -9` and with `kill -TERM`. Which one did `Restart=on-failure` bring back, and why? When would you choose `Restart=always` instead?
-4. With the broken `ExecStart`, which line in `systemctl status` or `journalctl` told you the real cause? Copy it and explain it.
-5. Paste the last line of `systemd-analyze security clippy` before and after hardening. Name three directives you added and what each one prevents.
-6. Paste the output of `sudo ./verify.sh`. It must end with **ALL CHECKS PASSED**.
-7. **Tear down.** Paste the output of `sudo ./verify-teardown.sh`. It must end with **TEARDOWN VERIFIED**.
+Open the **Actions** tab of your fork to see the Lab check. Your instructor reads your files and may ask you to explain any line.
 <!-- submission:end -->

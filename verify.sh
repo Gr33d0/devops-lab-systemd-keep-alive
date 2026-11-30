@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks your service. Run with: sudo ./verify.sh | tee evidence/verify.txt
+# Checks your service. Run with: sudo ./verify.sh
 set -uo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo:  sudo ./verify.sh" >&2; exit 1; }
 pass=0; failn=0
@@ -30,12 +30,13 @@ else
   echo "FAIL  after kill -9 the service is back (service is not running)"; failn=$((failn+1))
 fi
 
-echo "== Hardening =="
+echo "== Hardening (optional, Part 5: INFO only, never a failure) =="
+info() { local d="$1"; shift; if "$@" >/dev/null 2>&1; then echo "INFO  yes: $d"; else echo "INFO  not yet: $d"; fi; }
 score=$(systemd-analyze security clippy --no-pager 2>/dev/null | tail -1 | grep -oE '[0-9]+\.[0-9]+' | head -1)
 unit_has() { systemctl cat clippy 2>/dev/null | grep -E "^$1=(yes|true)" >/dev/null; }
-check "NoNewPrivileges=yes is in your unit"          unit_has NoNewPrivileges
-check "PrivateTmp=yes is in your unit"               unit_has PrivateTmp
-check "exposure score below 6.0 (you got: ${score:-n/a})"  bash -c "awk -v s='${score:-10}' 'BEGIN{exit !(s<6.0)}'"
+info "NoNewPrivileges=yes is in your unit"          unit_has NoNewPrivileges
+info "PrivateTmp=yes is in your unit"               unit_has PrivateTmp
+info "exposure score below 6.0 (you got: ${score:-n/a})"  bash -c "awk -v s='${score:-10}' 'BEGIN{exit !(s<6.0)}'"
 
 echo
 if [ "$failn" -eq 0 ]; then echo "ALL CHECKS PASSED ($pass/$pass)"; else echo "$failn check(s) failed, $pass passed"; fi
