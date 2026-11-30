@@ -32,7 +32,7 @@ fi
 
 echo "== Hardening =="
 score=$(systemd-analyze security clippy --no-pager 2>/dev/null | tail -1 | grep -oE '[0-9]+\.[0-9]+' | head -1)
-unit_has() { systemctl cat clippy 2>/dev/null | grep -qE "^$1=(yes|true)"; }
+unit_has() { systemctl cat clippy 2>/dev/null | grep -E "^$1=(yes|true)" >/dev/null; }
 check "NoNewPrivileges=yes is in your unit"          unit_has NoNewPrivileges
 check "PrivateTmp=yes is in your unit"               unit_has PrivateTmp
 check "exposure score below 6.0 (you got: ${score:-n/a})"  bash -c "awk -v s='${score:-10}' 'BEGIN{exit !(s<6.0)}'"

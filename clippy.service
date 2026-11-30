@@ -1,0 +1,28 @@
+# clippy.service - tells systemd how to run Clippy. Fill in every TODO (Part 2 of the lab).
+#
+# Rules of this file format:
+#   - one setting per line: Name=value   (no spaces around the =)
+#   - a comment must be on its OWN line, starting with #. Never put a comment after a value.
+#   - when you replace a TODO, delete the "# TODO" line and write the real setting instead.
+#
+# To apply it after every change (from the lab folder):
+#   sudo cp clippy.service /etc/systemd/system/clippy.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl restart clippy
+
+[Unit]
+Description=Clippy URL shortener
+# TODO: start only after the network is up (After=...)
+
+[Service]
+# TODO: run as the user clippy, never as root (User=...)
+# TODO: run from the folder /opt/clippy (WorkingDirectory=...)
+# TODO: load APP_VERSION from the file /etc/clippy/clippy.env (EnvironmentFile=...)
+# TODO: the command that starts Clippy. It must start with the FULL path /opt/clippy/venv/bin/uvicorn
+#       and then the same arguments you saw in Part 1: api.main:app --host 0.0.0.0 --port 8000 (ExecStart=...)
+# TODO: come back after a crash (Restart=...)
+# TODO: wait 2 seconds before coming back (RestartSec=...)
+# Part 5 (hardening): add your lock-down settings here, one per line.
+
+[Install]
+# TODO: start at boot, in the normal multi-user mode (WantedBy=...)
