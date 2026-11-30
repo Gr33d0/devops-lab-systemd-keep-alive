@@ -28,6 +28,8 @@ On Monday your lead adds one sentence to the report: *"A server should keep our 
 > - Break it in three different ways and read what systemd tells you each time
 > - Lock the service down so a bug in Clippy cannot become a bug in the whole server
 
+**Words in this story:** a *postmortem* is the report a team writes after an incident, with what happened, why, and what to change (the *action items*, AI-1 to AI-4 above; each Part of this lab answers one). A *kernel update* is an update of the core of the operating system, and it needs a restart. `nohup ... &` starts a program in the background so it keeps running after you log out. An *unprivileged user* is any user that is not root.
+
 **Time:** 90 min | **Cost:** free | **You need:** your Ubuntu environment with `sudo` (WSL with systemd, or your OrbStack machine)
 
 > [!NOTE]
