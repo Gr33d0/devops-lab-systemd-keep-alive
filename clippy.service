@@ -13,7 +13,7 @@
 [Unit]
 Description=Clippy URL shortener
 # TODO: start only after the network is up (After=...)
-
+After=network.target
 [Service]
 # TODO: run as the user clippy, never as root (User=...)
 # TODO: run from the folder /opt/clippy (WorkingDirectory=...)
@@ -23,6 +23,29 @@ Description=Clippy URL shortener
 # TODO: come back after a crash (Restart=...)
 # TODO: wait 2 seconds before coming back (RestartSec=...)
 # Part 5 (hardening): add your lock-down settings here, one per line.
-
+# -------------------------Security------------------------------------------------
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictRealtime=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+# ----------------------------------------------------------------------------------
+User=clippy
+WorkingDirectory=/opt/clippy
+EnvironmentFile=/etc/clippy/clippy.env
+ExecStart=/opt/clippy/venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=2
 [Install]
 # TODO: start at boot, in the normal multi-user mode (WantedBy=...)
+WantedBy=multi-user.target
